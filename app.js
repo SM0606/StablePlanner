@@ -2,16 +2,25 @@ const express = require("express");
 const app = express();
 const db = require("./database.js");
 const port = 3000;
+const session = require("express-session");
+const crypto = require("node:crypto");
 
 // Set up EJS and CSS
 app.set("view engine", "ejs");
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: false }));
+// Set up user sessions
+app.use(session({
+    secret: crypto.randomBytes(32).toString("hex"),
+    resave: false,
+    saveUninitialized: false
+}));
 
 // Registration page
 app.get("/register", (req, res) => {
     res.render("register");
 });
+
 // Register a new user
 app.post("/register", (req, res) => {
 
@@ -42,6 +51,74 @@ app.post("/register", (req, res) => {
 //Home pages
 app.get("/", (req, res) => {
   res.send("Welcome to the Home Page!");
+});
+
+// Login page
+app.get("/login", (req, res) => {
+    res.render("login");
+});
+// Check login details
+app.post("/login", (req, res) => {
+
+    const { email, password } = req.body;
+
+    const sql = `
+        SELECT * FROM users
+        WHERE email = ? AND password = ?
+    `;
+
+    db.get(sql, [email, password], (err, user) => {
+
+        if (err) {
+            return res.send("Something went wrong.");
+        }
+
+        if (!user) {
+            return res.send("Invalid email or password.");
+        }
+
+        // Remember the logged-in user
+req.session.user = {
+    user_id: user.user_id,
+    username: user.username,
+    role: user.role
+};
+
+res.redirect("/dashboard");
+
+    });
+});
+
+// Rider dashboard
+app.get("/dashboard", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    res.send(`
+    <h1>Welcome to your dashboard!</h1>
+
+    <form action="/logout" method="POST">
+        <button type="submit">Logout</button>
+    </form>
+`);
+});
+
+// Log the user out
+app.post("/logout", (req, res) => {
+
+    req.session.destroy((err) => {
+
+        if (err) {
+            return res.send("Unable to log out.");
+        }
+
+        res.clearCookie("connect.sid");
+        res.redirect("/login");
+
+    });
 });
 
 //Start the website
