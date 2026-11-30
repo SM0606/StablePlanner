@@ -78,13 +78,18 @@ app.post("/login", (req, res) => {
         }
 
         // Remember the logged-in user
-req.session.user = {
-    user_id: user.user_id,
-    username: user.username,
-    role: user.role
-};
+        req.session.user = {
+            user_id: user.user_id,
+            username: user.username,
+            role: user.role
+        };
 
-res.redirect("/dashboard");
+        // Redirect depending on the user's role
+        if (user.role === "admin") {
+            return res.redirect("/admin");
+        } else {
+            return res.redirect("/dashboard");
+        }
 
     });
 });
@@ -289,6 +294,113 @@ app.post("/sessions/complete/:id", (req, res) => {
         }
 
         res.redirect("/dashboard");
+    });
+});
+
+// Administrator dashboard
+app.get("/admin", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    // Check if the user is an administrator
+    if (req.session.user.role !== "admin") {
+        return res.status(403).send("Access denied.");
+    }
+
+    // Get all registered users
+    const sql = "SELECT user_id, username, email, role FROM users";
+
+    db.all(sql, [], (err, users) => {
+
+        if (err) {
+            return res.send("Unable to load users.");
+        }
+
+        // Get all riding sessions
+        const sessionSql = `
+            SELECT riding_sessions.*, users.username
+            FROM riding_sessions
+            JOIN users ON riding_sessions.user_id = users.user_id
+        `;
+
+        db.all(sessionSql, [], (err, sessions) => {
+
+            if (err) {
+                return res.send("Unable to load riding sessions.");
+            }
+
+            res.render("admin", {
+                users: users,
+                sessions: sessions
+            });
+
+        });
+    });
+});
+
+// Administrator removes a riding session
+app.post("/admin/sessions/delete/:id", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    // Only administrators can remove other users' sessions
+    if (req.session.user.role !== "admin") {
+        return res.status(403).send("Access denied.");
+    }
+
+    const session_id = req.params.id;
+
+    const sql = "DELETE FROM riding_sessions WHERE session_id = ?";
+
+    db.run(sql, [session_id], function(err) {
+
+        if (err) {
+            return res.send("Unable to remove riding session.");
+        }
+
+        if (this.changes === 0) {
+            return res.status(404).send("Riding session not found.");
+        }
+
+        res.redirect("/admin");
+    });
+});
+
+// Administrator deletes a rider account
+app.post("/admin/users/delete/:id", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    // Check administrator permissions
+    if (req.session.user.role !== "admin") {
+        return res.status(403).send("Access denied.");
+    }
+
+    const user_id = req.params.id;
+
+    // Delete rider accounts only
+    const sql = "DELETE FROM users WHERE user_id = ? AND role = 'rider'";
+
+    db.run(sql, [user_id], function(err) {
+
+        if (err) {
+            return res.send("Unable to delete user. Remove their associated records first.");
+        }
+
+        if (this.changes === 0) {
+            return res.status(404).send("Rider not found.");
+        }
+
+        res.redirect("/admin");
     });
 });
 

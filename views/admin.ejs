@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StablePlanner - Administrator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <h1>StablePlanner</h1>
+        <h2>Administrator Dashboard</h2>
+        <p>Manage users and riding sessions.</p>
+
+        <h2>Registered Users</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <% users.forEach(user => { %>
+                    <tr>
+                        <td><%= user.user_id %></td>
+                        <td><%= user.username %></td>
+                        <td><%= user.email %></td>
+                        <td><%= user.role %></td>
+
+<td>
+    <% if (user.role === "rider") { %>
+
+        <form action="/admin/users/delete/<%= user.user_id %>" method="POST">
+            <button type="submit">Delete User</button>
+        </form>
+
+    <% } else { %>
+
+        Protected
+
+    <% } %>
+</td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+
+        <h2>All Riding Sessions</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rider</th>
+                    <th>Horse Name</th>
+                    <th>Activity</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <% sessions.forEach(session => { %>
+                    <tr>
+                        <td><%= session.username %></td>
+                        <td><%= session.horse_name %></td>
+                        <td><%= session.activity %></td>
+                        <td><%= session.date %></td>
+                        <td><%= session.status %></td>
+                        <td>
+    <form action="/admin/sessions/delete/<%= session.session_id %>" method="POST">
+        <button type="submit">Remove</button>
+    </form>
+</td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+
+        <form action="/logout" method="POST">
+            <button type="submit">Logout</button>
+        </form>
+
+    </div>
+
+</body>
+</html>
