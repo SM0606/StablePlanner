@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StablePlanner - Register</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>StablePlanner</h1>
+        <p>Plan and manage your riding sessions</p>
+
+        <h2>Create an Account</h2>
+
+        <form action="/register" method="POST">
+
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" required>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" required>
+
+            <button type="submit">Register</button>
+
+        </form>
+
+        <p>Already have an account? <a href="/login">Login</a></p>
+    </div>
+
+</body>
+</html>

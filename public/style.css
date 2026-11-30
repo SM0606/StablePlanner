@@ -1,0 +1,72 @@
+/* General page styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fce4ec;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Registration container */
+.container {
+    background-color: #fff8fa;
+    padding: 35px;
+    border-radius: 15px;
+    width: 350px;
+    max-width: 85%;
+    box-shadow: 0 4px 15px #00000015;
+}
+
+/* Headings */
+h1, h2, p {
+    text-align: center;
+}
+
+h1 {
+    color: #ad426b;
+}
+
+h2 {
+    color: #333333;
+}
+
+/* Form layout */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Input boxes */
+input {
+    padding: 12px;
+    border: 1px solid #e8b4c8;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: 2px solid #ad426b;
+}
+
+/* Buttons */
+button {
+    background-color: #ad426b;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #873451;
+}
+
+/* Links */
+a {
+    color: #ad426b;
+}
