@@ -1,5 +1,6 @@
 const express = require("express");
 const app = express();
+const db = require("./database.js");
 const port = 3000;
 
 //Home pages
