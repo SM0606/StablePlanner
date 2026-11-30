@@ -172,6 +172,95 @@ app.post("/sessions/add", (req, res) => {
     });
 });
 
+// Delete a riding session
+app.post("/sessions/delete/:id", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    const session_id = req.params.id;
+    const user_id = req.session.user.user_id;
+
+    // Delete the user's riding session
+    const sql = "DELETE FROM riding_sessions WHERE session_id = ? AND user_id = ?";
+
+    db.run(sql, [session_id, user_id], function(err) {
+
+        if (err) {
+            return res.send("Unable to delete riding session.");
+        }
+
+        if (this.changes === 0) {
+            return res.status(404).send("Riding session not found.");
+        }
+
+        res.redirect("/dashboard");
+    });
+});
+
+// Open the edit riding session page
+app.get("/sessions/edit/:id", (req, res) => {
+
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    const session_id = req.params.id;
+    const user_id = req.session.user.user_id;
+
+    const sql = "SELECT * FROM riding_sessions WHERE session_id = ? AND user_id = ?";
+
+    db.get(sql, [session_id, user_id], (err, session) => {
+
+        if (err) {
+            return res.send("Unable to load riding session.");
+        }
+
+        if (!session) {
+            return res.status(404).send("Riding session not found.");
+        }
+
+        res.render("editSession", { session: session });
+    });
+});
+// Update a riding session
+app.post("/sessions/edit/:id", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    const session_id = req.params.id;
+    const user_id = req.session.user.user_id;
+    const { horse_name, activity, date, time, notes } = req.body;
+
+    // Check required fields
+    if (!horse_name || !activity || !date || !time) {
+        return res.send("Please fill in all required fields.");
+    }
+
+    // Update the riding session
+    const sql = `UPDATE riding_sessions
+        SET horse_name = ?, activity = ?, date = ?, time = ?, notes = ?
+        WHERE session_id = ? AND user_id = ?`;
+
+    db.run(sql, [horse_name, activity, date, time, notes, session_id, user_id], function(err) {
+
+        if (err) {
+            return res.send("Unable to update riding session.");
+        }
+
+        if (this.changes === 0) {
+            return res.status(404).send("Riding session not found.");
+        }
+
+        res.redirect("/dashboard");
+    });
+});
+
 //Start the website
 app.listen(port, "127.0.0.1", () => {
   console.log(`Server is running on http://127.0.0.1:${port}`);

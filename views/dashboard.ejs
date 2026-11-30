@@ -46,7 +46,12 @@
                 <td><%= session.date %></td>
                 <td><%= session.time %></td>
                 <td><%= session.status %></td>
-                <td>-</td>
+                <td>
+                    <a href="/sessions/edit/<%= session.session_id %>">Edit</a>
+    <form action="/sessions/delete/<%= session.session_id %>" method="POST">
+        <button type="submit">Delete</button>
+    </form>
+</td>
             </tr>
 
         <% }); %>
