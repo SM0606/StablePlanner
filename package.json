@@ -1,0 +1,25 @@
+{
+  "name": "stableplanner",
+  "version": "1.0.0",
+  "description": "A horse riding scheduling application developed for my Secure Application Programming project, demonstrating secure and insecure programming practices.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SM0606/StablePlanner.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SM0606/StablePlanner/issues"
+  },
+  "homepage": "https://github.com/SM0606/StablePlanner#readme",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "sqlite3": "^6.0.1"
+  }
+}
