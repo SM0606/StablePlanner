@@ -129,3 +129,20 @@ textarea {
     min-height: 80px;
     resize: vertical;
 }
+
+/* Search bar */
+.search-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+}
+
+.search-form button {
+    margin-top: 0;
+}

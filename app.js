@@ -92,17 +92,19 @@ res.redirect("/dashboard");
 // Rider dashboard
 app.get("/dashboard", (req, res) => {
 
-    // Check if the user is logged in
     if (!req.session.user) {
         return res.redirect("/login");
     }
 
     const user_id = req.session.user.user_id;
+    const search = req.query.search || "";
 
-    // Get the user's riding sessions
-    const sql = "SELECT * FROM riding_sessions WHERE user_id = ?";
+    // Search the user's riding sessions
+    const sql = `SELECT * FROM riding_sessions
+        WHERE user_id = ?
+        AND (horse_name LIKE ? OR activity LIKE ?)`;
 
-    db.all(sql, [user_id], (err, sessions) => {
+    db.all(sql, [user_id, `%${search}%`, `%${search}%`], (err, sessions) => {
 
         if (err) {
             return res.send("Unable to load riding sessions.");
@@ -110,7 +112,8 @@ app.get("/dashboard", (req, res) => {
 
         res.render("dashboard", {
             username: req.session.user.username,
-            sessions: sessions
+            sessions: sessions,
+            search: search
         });
     });
 });
@@ -251,6 +254,34 @@ app.post("/sessions/edit/:id", (req, res) => {
 
         if (err) {
             return res.send("Unable to update riding session.");
+        }
+
+        if (this.changes === 0) {
+            return res.status(404).send("Riding session not found.");
+        }
+
+        res.redirect("/dashboard");
+    });
+});
+
+// Mark a riding session as completed
+app.post("/sessions/complete/:id", (req, res) => {
+
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    const session_id = req.params.id;
+    const user_id = req.session.user.user_id;
+
+    const sql = `UPDATE riding_sessions
+        SET status = 'Completed'
+        WHERE session_id = ? AND user_id = ?`;
+
+    db.run(sql, [session_id, user_id], function(err) {
+
+        if (err) {
+            return res.send("Unable to complete riding session.");
         }
 
         if (this.changes === 0) {
