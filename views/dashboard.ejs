@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StablePlanner - Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <h1>StablePlanner</h1>
+        <h2>Welcome, <%= username %>!</h2>
+        <p>Manage your upcoming riding sessions.</p>
+
+        <a href="/sessions/add">+ Add Riding Session</a>
+
+        <h2>My Riding Sessions</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Horse Name</th>
+                    <th>Activity</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+         <tbody>
+
+    <% if (sessions.length === 0) { %>
+
+        <tr>
+            <td colspan="6">No riding sessions yet.</td>
+        </tr>
+
+    <% } else { %>
+
+        <% sessions.forEach(session => { %>
+
+            <tr>
+                <td><%= session.horse_name %></td>
+                <td><%= session.activity %></td>
+                <td><%= session.date %></td>
+                <td><%= session.time %></td>
+                <td><%= session.status %></td>
+                <td>-</td>
+            </tr>
+
+        <% }); %>
+
+    <% } %>
+
+</tbody>
+        </table>
+
+        <form action="/logout" method="POST">
+            <button type="submit">Logout</button>
+        </form>
+
+    </div>
+
+</body>
+</html>

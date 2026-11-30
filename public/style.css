@@ -70,3 +70,62 @@ button:hover {
 a {
     color: #ad426b;
 }
+
+
+/* Dashboard styling */
+.dashboard {
+    background-color: #fff8fa;
+    width: 90%;
+    max-width: 1000px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #00000015;
+}
+
+/* Riding sessions table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+th {
+    background-color: #ad426b;
+    color: white;
+    padding: 12px;
+}
+
+td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #e8b4c8;
+}
+
+/* Add riding session button */
+.dashboard a {
+    display: inline-block;
+    background-color: #ad426b;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.dashboard a:hover {
+    background-color: #873451;
+}
+
+/* Dropdown menus and notes */
+select, textarea {
+    padding: 12px;
+    border: 1px solid #e8b4c8;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}

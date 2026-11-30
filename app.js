@@ -97,13 +97,22 @@ app.get("/dashboard", (req, res) => {
         return res.redirect("/login");
     }
 
-    res.send(`
-    <h1>Welcome to your dashboard!</h1>
+    const user_id = req.session.user.user_id;
 
-    <form action="/logout" method="POST">
-        <button type="submit">Logout</button>
-    </form>
-`);
+    // Get the user's riding sessions
+    const sql = "SELECT * FROM riding_sessions WHERE user_id = ?";
+
+    db.all(sql, [user_id], (err, sessions) => {
+
+        if (err) {
+            return res.send("Unable to load riding sessions.");
+        }
+
+        res.render("dashboard", {
+            username: req.session.user.username,
+            sessions: sessions
+        });
+    });
 });
 
 // Log the user out
@@ -118,6 +127,48 @@ app.post("/logout", (req, res) => {
         res.clearCookie("connect.sid");
         res.redirect("/login");
 
+    });
+});
+
+// Add riding session page
+app.get("/sessions/add", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    res.render("addSession");
+});
+
+// Save a new riding session
+app.post("/sessions/add", (req, res) => {
+
+    // Check if the user is logged in
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    const { horse_name, activity, date, time, notes } = req.body;
+    const user_id = req.session.user.user_id;
+
+    // Check required fields
+    if (!horse_name || !activity || !date || !time) {
+        return res.send("Please fill in all required fields.");
+    }
+
+    // Save the session to the database
+    const sql = `INSERT INTO riding_sessions
+        (user_id, horse_name, activity, date, time, notes)
+        VALUES (?, ?, ?, ?, ?, ?)`;
+
+    db.run(sql, [user_id, horse_name, activity, date, time, notes], function(err) {
+
+        if (err) {
+            return res.send("Unable to save riding session.");
+        }
+
+        res.redirect("/dashboard");
     });
 });
 
