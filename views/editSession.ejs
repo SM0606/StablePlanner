@@ -10,32 +10,36 @@
     <div class="container">
 
         <h1>StablePlanner</h1>
-        <h2>Add Riding Session</h2>
+        <h2>Edit Riding Session</h2>
 
         <form action="/sessions/edit/<%= session.session_id %>" method="POST">
 
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
             <label for="horse_name">Horse Name</label>
             <input id="horse_name" type="text" name="horse_name"
-       value="<%= session.horse_name %>" required>
+                   value="<%= session.horse_name %>" required>
 
             <label for="activity">Activity</label>
             <select id="activity" name="activity" required>
-    <% ["Show Jumping", "Dressage", "Flatwork", "Cross Country", "Hacking", "Other"].forEach(activity => { %>
 
-        <option <%= session.activity === activity ? "selected" : "" %>>
-            <%= activity %>
-        </option>
+                <% ["Show Jumping", "Dressage", "Flatwork", "Cross Country", "Hacking", "Other"].forEach(activity => { %>
 
-    <% }); %>
-</select>
+                    <option <%= session.activity === activity ? "selected" : "" %>>
+                        <%= activity %>
+                    </option>
+
+                <% }); %>
+
+            </select>
 
             <label for="date">Date</label>
             <input id="date" type="date" name="date"
-       value="<%= session.date %>" required>
+                   value="<%= session.date %>" required>
 
             <label for="time">Time</label>
             <input id="time" type="time" name="time"
-       value="<%= session.time %>" required>
+                   value="<%= session.time %>" required>
 
             <label for="notes">Notes</label>
             <textarea id="notes" name="notes"><%= session.notes %></textarea>

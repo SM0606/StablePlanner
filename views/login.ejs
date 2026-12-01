@@ -12,22 +12,26 @@
         <p>Plan and manage your riding sessions</p>
 
         <h2>Login</h2>
+
         <% if (error) { %>
-    <div class="error-message">
-        <%= error %>
-    </div>
-<% } %>
+            <div class="error-message">
+                <%= error %>
+            </div>
+        <% } %>
 
         <form action="/login" method="POST">
+
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
             <label for="email">Email</label>
             <input id="email" type="email" name="email" required>
 
             <label for="password">Password</label>
             <input id="password" type="password" name="password" required>
+
             <label>
-            <input type="checkbox" onclick="togglePassword()">
-                        Show password
+                <input type="checkbox" id="showPassword">
+                Show password
             </label>
 
             <button type="submit">Login</button>
@@ -36,16 +40,8 @@
 
         <p>Don't have an account? <a href="/register">Register</a></p>
     </div>
-<script>
-    function togglePassword() {
-        const password = document.getElementById("password");
 
-        if (password.type === "password") {
-            password.type = "text";
-        } else {
-            password.type = "password";
-        }
-    }
-</script>
+    <script src="/login.js"></script>
+
 </body>
 </html>

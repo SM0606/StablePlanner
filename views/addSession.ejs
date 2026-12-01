@@ -14,6 +14,8 @@
 
         <form action="/sessions/add" method="POST">
 
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
             <label for="horse_name">Horse Name</label>
             <input id="horse_name" type="text" name="horse_name" required>
 

@@ -34,19 +34,22 @@
                         <td><%= user.email %></td>
                         <td><%= user.role %></td>
 
-<td>
-    <% if (user.role === "rider") { %>
+                        <td>
+                            <% if (user.role === "rider") { %>
 
-        <form action="/admin/users/delete/<%= user.user_id %>" method="POST">
-            <button type="submit">Delete User</button>
-        </form>
+                                <form action="/admin/users/delete/<%= user.user_id %>" method="POST">
 
-    <% } else { %>
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-        Protected
+                                    <button type="submit">Delete User</button>
+                                </form>
 
-    <% } %>
-</td>
+                            <% } else { %>
+
+                                Protected
+
+                            <% } %>
+                        </td>
                     </tr>
                 <% }); %>
             </tbody>
@@ -74,17 +77,24 @@
                         <td><%= session.activity %></td>
                         <td><%= session.date %></td>
                         <td><%= session.status %></td>
+
                         <td>
-    <form action="/admin/sessions/delete/<%= session.session_id %>" method="POST">
-        <button type="submit">Remove</button>
-    </form>
-</td>
+                            <form action="/admin/sessions/delete/<%= session.session_id %>" method="POST">
+
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                <button type="submit">Remove</button>
+                            </form>
+                        </td>
                     </tr>
                 <% }); %>
             </tbody>
         </table>
 
         <form action="/logout" method="POST">
+
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
             <button type="submit">Logout</button>
         </form>
 

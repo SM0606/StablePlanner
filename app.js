@@ -4,17 +4,74 @@ const db = require("./database.js");
 const port = 3000;
 const session = require("express-session");
 const crypto = require("node:crypto");
+const bcrypt = require("bcrypt");
+const { rateLimit } = require("express-rate-limit");
+const helmet = require("helmet");
+
+// Record security events in the database
+function logSecurityEvent(userId, eventType, details) {
+
+    const sql = `
+        INSERT INTO security_logs (user_id, event_type, details)
+        VALUES (?, ?, ?)
+    `;
+
+    db.run(sql, [userId, eventType, details], (err) => {
+
+        if (err) {
+            console.error("Unable to record security event.");
+        }
+
+    });
+}
+
+// Apply security headers
+app.use(helmet());
 
 // Set up EJS and CSS
 app.set("view engine", "ejs");
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: false }));
 // Set up user sessions
+// Set up secure user sessions
 app.use(session({
     secret: crypto.randomBytes(32).toString("hex"),
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: "strict",
+        secure: false,
+        maxAge: 30 * 60 * 1000
+    }
 }));
+
+// Generate and validate CSRF tokens
+app.use((req, res, next) => {
+
+    if (!req.session.csrfToken) {
+        req.session.csrfToken = crypto.randomBytes(32).toString("hex");
+    }
+
+    res.locals.csrfToken = req.session.csrfToken;
+
+    if (req.method === "POST") {
+
+        if (req.body?._csrf !== req.session.csrfToken) {
+
+            logSecurityEvent(
+                req.session.user?.user_id || null,
+                "CSRF_BLOCKED",
+                "Invalid or missing CSRF token."
+            );
+
+            return res.status(403).send("Invalid security token.");
+        }
+    }
+
+    next();
+});
+
 
 // Registration page
 app.get("/register", (req, res) => {
@@ -22,7 +79,7 @@ app.get("/register", (req, res) => {
 });
 
 // Register a new user
-app.post("/register", (req, res) => {
+app.post("/register", async (req, res) => {
 
     const { username, email, password } = req.body;
 
@@ -31,21 +88,30 @@ app.post("/register", (req, res) => {
         return res.send("Please fill in all fields.");
     }
 
-    // Save the user to the database
-    const sql = `
-        INSERT INTO users (username, email, password)
-        VALUES (?, ?, ?)
-    `;
+    try {
 
-    db.run(sql, [username, email, password], function (err) {
+        // Hash the password before storing it
+        const hashedPassword = await bcrypt.hash(password, 12);
 
-        if (err) {
-            return res.send("Unable to create account.");
-        }
+        // Save the user to the database
+        const sql = `
+            INSERT INTO users (username, email, password)
+            VALUES (?, ?, ?)
+        `;
 
-        res.send("Account created successfully!");
+        db.run(sql, [username, email, hashedPassword], function (err) {
 
-    });
+            if (err) {
+                return res.send("Unable to create account.");
+            }
+
+            res.send("Account created successfully!");
+
+        });
+
+    } catch (err) {
+        res.status(500).send("Unable to create account.");
+    }
 });
 
 //Home pages
@@ -53,41 +119,91 @@ app.get("/", (req, res) => {
   res.send("Welcome to the Home Page!");
 });
 
+// Monitor and limit repeated login attempts
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+
+    handler: (req, res) => {
+
+        logSecurityEvent(
+            null,
+            "LOGIN_RATE_LIMIT",
+            "Too many login attempts."
+        );
+
+        return res.status(429).render("login", {
+    error: "Too many login attempts. Please try again in 15 minutes."
+});
+    }
+});
+
 // Login page
 app.get("/login", (req, res) => {
     res.render("login", { error: null });
 });
 // Check login details
-app.post("/login", (req, res) => {
+app.post("/login", loginLimiter, (req, res) => {
 
     const { email, password } = req.body;
 
-    const sql = `SELECT * FROM users WHERE email = '${email}' AND password = '${password}'`;
+    // Check that login details are valid
+    if (typeof email !== "string" ||
+        typeof password !== "string") {
+        return res.status(400).send("Invalid login details.");
+    }
 
-db.get(sql, (err, user) => {
+    // Find the user using a parameterised query
+    const sql = "SELECT * FROM users WHERE email = ?";
+
+    db.get(sql, [email], async (err, user) => {
 
         if (err) {
-            return res.send("Something went wrong.");
+            return res.status(500).send("Something went wrong.");
         }
 
         if (!user) {
+    logSecurityEvent(null, "FAILED_LOGIN", "Invalid login attempt.");
+
     return res.status(401).render("login", {
         error: "Invalid email or password."
     });
 }
 
-        // Remember the logged-in user
-        req.session.user = {
-            user_id: user.user_id,
-            username: user.username,
-            role: user.role
-        };
+        try {
 
-        // Redirect depending on the user's role
-        if (user.role === "admin") {
-            return res.redirect("/admin");
-        } else {
-            return res.redirect("/dashboard");
+            // Compare the password with the stored hash
+            const validPassword = await bcrypt.compare(
+                password, user.password
+            );
+
+            if (!validPassword) {
+    logSecurityEvent(user.user_id, "FAILED_LOGIN", "Incorrect password.");
+
+    return res.status(401).render("login", {
+        error: "Invalid email or password."
+    });
+}
+
+        logSecurityEvent(user.user_id, "SUCCESSFUL_LOGIN", "User logged in.");
+            // Remember the logged-in user
+            req.session.user = {
+                user_id: user.user_id,
+                username: user.username,
+                role: user.role
+            };
+
+            // Redirect depending on the user's role
+            if (user.role === "admin") {
+                return res.redirect("/admin");
+            } else {
+                return res.redirect("/dashboard");
+            }
+
+        } catch (err) {
+            return res.status(500).send("Something went wrong.");
         }
 
     });

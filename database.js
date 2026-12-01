@@ -1,8 +1,9 @@
 //Create security logs table
 const sqlite3 = require("sqlite3").verbose();
+const bcrypt = require("bcrypt");
 
 // Create the database
-const db = new sqlite3.Database("./stableplanner-insecure.db");
+const db = new sqlite3.Database("./stableplanner-secure.db");
 
 db.serialize(() => {
 

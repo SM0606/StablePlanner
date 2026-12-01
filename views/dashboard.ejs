@@ -16,18 +16,22 @@
         <a href="/sessions/add">+ Add Riding Session</a>
 
         <h2>My Riding Sessions</h2>
-        <% if (search) { %>
-    <p>Search results for: <%- search %></p>
-<% } %>
-<form action="/dashboard" method="GET" class="search-form">
-    <input type="text" name="search" id="searchInput"
-           placeholder="Search by horse or activity"
-           value="<%= search %>">
 
-    <button type="submit">Search</button>
-    <a href="/dashboard">Clear</a>
-</form>
-    <p id="searchPreview"></p>
+        <% if (search) { %>
+            <p>Search results for: <%= search %></p>
+        <% } %>
+
+        <form action="/dashboard" method="GET" class="search-form">
+            <input type="text" name="search" id="searchInput"
+                   placeholder="Search by horse or activity"
+                   value="<%= search %>">
+
+            <button type="submit">Search</button>
+            <a href="/dashboard">Clear</a>
+        </form>
+
+        <p id="searchPreview"></p>
+
         <table>
             <thead>
                 <tr>
@@ -36,68 +40,72 @@
                     <th>Date</th>
                     <th>Time</th>
                     <th>Status</th>
-                    <th>Notes></th>
+                    <th>Notes</th>
                     <th>Actions</th>
                 </tr>
             </thead>
-         <tbody>
 
-    <% if (sessions.length === 0) { %>
+            <tbody>
 
-        <tr>
-            <td colspan="7">No riding sessions yet.</td>
-        </tr>
+                <% if (sessions.length === 0) { %>
 
-    <% } else { %>
+                    <tr>
+                        <td colspan="7">No riding sessions yet.</td>
+                    </tr>
 
-        <% sessions.forEach(session => { %>
+                <% } else { %>
 
-            <tr>
-                <td><%= session.horse_name %></td>
-                <td><%= session.activity %></td>
-                <td><%= session.date %></td>
-                <td><%= session.time %></td>
-                <td><%= session.status %></td>
-                <td><%- session.notes %></td>
-            <td>
-    <a href="/sessions/edit/<%= session.session_id %>">Edit</a>
+                    <% sessions.forEach(session => { %>
 
-    <% if (session.status !== "Completed") { %>
+                        <tr>
+                            <td><%= session.horse_name %></td>
+                            <td><%= session.activity %></td>
+                            <td><%= session.date %></td>
+                            <td><%= session.time %></td>
+                            <td><%= session.status %></td>
+                            <td><%= session.notes %></td>
 
-        <form action="/sessions/complete/<%= session.session_id %>" method="POST">
-            <button type="submit">Complete</button>
-        </form>
+                            <td>
+                                <a href="/sessions/edit/<%= session.session_id %>">Edit</a>
 
-    <% } %>
+                                <% if (session.status !== "Completed") { %>
 
-    <form action="/sessions/delete/<%= session.session_id %>" method="POST">
-        <button type="submit">Delete</button>
-    </form>
-</td>
-            </tr>
+                                    <form action="/sessions/complete/<%= session.session_id %>" method="POST">
 
-        <% }); %>
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-    <% } %>
+                                        <button type="submit">Complete</button>
+                                    </form>
 
-</tbody>
+                                <% } %>
+
+                                <form action="/sessions/delete/<%= session.session_id %>" method="POST">
+
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                                    <button type="submit">Delete</button>
+                                </form>
+
+                            </td>
+                        </tr>
+
+                    <% }); %>
+
+                <% } %>
+
+            </tbody>
         </table>
 
         <form action="/logout" method="POST">
+
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
             <button type="submit">Logout</button>
         </form>
 
     </div>
 
-    <script>
-    const searchInput = document.getElementById("searchInput");
-    const searchPreview = document.getElementById("searchPreview");
-
-    searchInput.addEventListener("input", function () {
-        searchPreview.innerHTML = searchInput.value;
-    });
-</script>
-
+    <script src="/dashboard.js"></script>
 
 </body>
 </html>
