@@ -20,13 +20,14 @@
     <p>Search results for: <%- search %></p>
 <% } %>
 <form action="/dashboard" method="GET" class="search-form">
-    <input type="text" name="search"
+    <input type="text" name="search" id="searchInput"
            placeholder="Search by horse or activity"
            value="<%= search %>">
 
     <button type="submit">Search</button>
     <a href="/dashboard">Clear</a>
 </form>
+    <p id="searchPreview"></p>
         <table>
             <thead>
                 <tr>
@@ -35,8 +36,8 @@
                     <th>Date</th>
                     <th>Time</th>
                     <th>Status</th>
-                    <th>Notes>
-                    <th>Actions
+                    <th>Notes></th>
+                    <th>Actions</th>
                 </tr>
             </thead>
          <tbody>
@@ -44,7 +45,7 @@
     <% if (sessions.length === 0) { %>
 
         <tr>
-            <td colspan="6">No riding sessions yet.</td>
+            <td colspan="7">No riding sessions yet.</td>
         </tr>
 
     <% } else { %>
@@ -87,6 +88,16 @@
         </form>
 
     </div>
+
+    <script>
+    const searchInput = document.getElementById("searchInput");
+    const searchPreview = document.getElementById("searchPreview");
+
+    searchInput.addEventListener("input", function () {
+        searchPreview.innerHTML = searchInput.value;
+    });
+</script>
+
 
 </body>
 </html>

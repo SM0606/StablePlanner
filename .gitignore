@@ -161,3 +161,9 @@ vite.config.ts.timestamp-*
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Ignore local database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
