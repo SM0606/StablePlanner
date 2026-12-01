@@ -16,6 +16,9 @@
         <a href="/sessions/add">+ Add Riding Session</a>
 
         <h2>My Riding Sessions</h2>
+        <% if (search) { %>
+    <p>Search results for: <%- search %></p>
+<% } %>
 <form action="/dashboard" method="GET" class="search-form">
     <input type="text" name="search"
            placeholder="Search by horse or activity"
@@ -32,7 +35,8 @@
                     <th>Date</th>
                     <th>Time</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th>Notes>
+                    <th>Actions
                 </tr>
             </thead>
          <tbody>
@@ -53,6 +57,7 @@
                 <td><%= session.date %></td>
                 <td><%= session.time %></td>
                 <td><%= session.status %></td>
+                <td><%- session.notes %></td>
             <td>
     <a href="/sessions/edit/<%= session.session_id %>">Edit</a>
 
