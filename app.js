@@ -55,27 +55,26 @@ app.get("/", (req, res) => {
 
 // Login page
 app.get("/login", (req, res) => {
-    res.render("login");
+    res.render("login", { error: null });
 });
 // Check login details
 app.post("/login", (req, res) => {
 
     const { email, password } = req.body;
 
-    const sql = `
-        SELECT * FROM users
-        WHERE email = ? AND password = ?
-    `;
+    const sql = `SELECT * FROM users WHERE email = '${email}' AND password = '${password}'`;
 
-    db.get(sql, [email, password], (err, user) => {
+db.get(sql, (err, user) => {
 
         if (err) {
             return res.send("Something went wrong.");
         }
 
         if (!user) {
-            return res.send("Invalid email or password.");
-        }
+    return res.status(401).render("login", {
+        error: "Invalid email or password."
+    });
+}
 
         // Remember the logged-in user
         req.session.user = {

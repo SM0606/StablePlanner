@@ -135,6 +135,11 @@ textarea {
     display: flex;
     flex-direction: row;
     align-items: center;
+    gap: 10px;/* Search bar */
+.search-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 10px;
 }
 
@@ -145,4 +150,25 @@ textarea {
 
 .search-form button {
     margin-top: 0;
+}
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+}
+
+.search-form button {
+    margin-top: 0;
+}
+
+.error-message {
+    background-color: #ffe0e6;
+    color: #b32646;
+    border: 1px solid #e8a0b0;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 14px;
 }

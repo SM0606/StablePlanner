@@ -2,7 +2,7 @@
 const sqlite3 = require("sqlite3").verbose();
 
 // Create the database
-const db = new sqlite3.Database("./stableplanner.db");
+const db = new sqlite3.Database("./stableplanner-insecure.db");
 
 db.serialize(() => {
 

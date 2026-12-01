@@ -12,6 +12,11 @@
         <p>Plan and manage your riding sessions</p>
 
         <h2>Login</h2>
+        <% if (error) { %>
+    <div class="error-message">
+        <%= error %>
+    </div>
+<% } %>
 
         <form action="/login" method="POST">
 
@@ -20,6 +25,10 @@
 
             <label for="password">Password</label>
             <input id="password" type="password" name="password" required>
+            <label>
+            <input type="checkbox" onclick="togglePassword()">
+                        Show password
+            </label>
 
             <button type="submit">Login</button>
 
@@ -27,6 +36,16 @@
 
         <p>Don't have an account? <a href="/register">Register</a></p>
     </div>
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
 
+        if (password.type === "password") {
+            password.type = "text";
+        } else {
+            password.type = "password";
+        }
+    }
+</script>
 </body>
 </html>
