@@ -3,9 +3,7 @@
   "version": "1.0.0",
   "description": "A horse riding scheduling application developed for my Secure Application Programming project, demonstrating secure and insecure programming practices.",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "scripts": {},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SM0606/StablePlanner.git"
@@ -25,5 +23,9 @@
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
   }
 }
